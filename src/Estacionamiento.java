@@ -14,7 +14,7 @@ public class Estacionamiento {
                 semaforo.acquire(); // pide permiso antes de entrar
 
                 synchronized (cochesAparcados) {
-                    if (cochesAparcados.size() >= capacidadMaxima) {
+                    if (cochesAparcados.size() == capacidadMaxima) {
                         // Si está lleno, expulsa un coche no VIP
                         desalojarCoche(coche);
                     }
@@ -33,7 +33,7 @@ public class Estacionamiento {
                     }
                 } else {
                     // No consiguió aparcar en 5 segundos
-                    System.out.println(coche.getNombre() + " se marcha (no encontró plaza).");
+                    System.out.println(coche.getNombre() + " se marcha, no encontró plaza.");
                 }
             }
 
@@ -63,6 +63,7 @@ public class Estacionamiento {
                 if (!cochesAparcados.get(i).esVip()) {
                     salir(cochesAparcados.get(i));
                     desalojar = true;
+                    System.out.println(cochesAparcados.get(i).toString() + " ha salido desalojado del estacionamiento.");
                 }
                 i++;
             }
