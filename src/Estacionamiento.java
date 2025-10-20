@@ -31,9 +31,6 @@ public class Estacionamiento {
                         aparcado = true;
                         System.out.println(coche.getNombre() + " ha aparcado.");
                     }
-                } else {
-                    // No consiguió aparcar en 5 segundos
-                    System.out.println(coche.getNombre() + " se marcha, no encontró plaza.");
                 }
             }
 
