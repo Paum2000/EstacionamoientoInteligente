@@ -16,7 +16,7 @@ public class Main {
         for (int i = 1; i <= totalCoches; i++) {
             boolean vip;
             if (vipCount < maxVip) {
-                vip = Math.random() < 0.33; // 33% de probabilidad de ser VIP
+                vip = 0==i%3; // los dividendos de 3 son vip
                 if (vip) vipCount++;
             } else {
                 vip = false; // Ya se alcanzó el límite de VIPs
@@ -37,5 +37,7 @@ public class Main {
                 Thread.currentThread().interrupt();
             }
         }
+        int aparcados = estacionamiento.obtenerValor();
+        System.out.println("Se han aparcado "+aparcados+" coches de "+totalCoches);
     }
 }

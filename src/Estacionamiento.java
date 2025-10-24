@@ -1,38 +1,46 @@
 import java.util.ArrayList;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class Estacionamiento {
     private final int capacidadMaxima = 5;
     private final Semaphore semaforo = new Semaphore(capacidadMaxima);
     private final ArrayList<Coche> cochesAparcados = new ArrayList<>();
+    private AtomicInteger aparcados = new AtomicInteger(0);
+    
+
+    public void incrementar() {
+        aparcados.incrementAndGet();
+    }
+
+    public int obtenerValor() {
+        return aparcados.get();
+    }
+
+
     public boolean entrar(Coche coche) {
         boolean aparcado = false;
 
         try {
-            if (coche.esVip()) {
-                // El coche VIP intenta entrar directamente
-                semaforo.acquire(); // pide permiso antes de entrar
 
+            // Coche normal: espera hasta 5 segundos por una plaza
+            if (semaforo.tryAcquire(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                synchronized (cochesAparcados) {
+                    cochesAparcados.add(coche);
+                    aparcado = true;
+                    incrementar();
+                    System.out.println(coche.getNombre() + " ha aparcado.");
+                }
+            }else if(coche.esVip()){
                 synchronized (cochesAparcados) {
                     if (cochesAparcados.size() == capacidadMaxima) {
                         // Si está lleno, expulsa un coche no VIP
                         desalojarCoche(coche);
-                    }
-                    cochesAparcados.add(coche);
-                    aparcado = true;
-                    System.out.println(coche.getNombre() + " (VIP) ha aparcado.");
-                }
-
-            } else {
-                // Coche normal: espera hasta 5 segundos por una plaza
-                if (semaforo.tryAcquire(5, java.util.concurrent.TimeUnit.SECONDS)) {
-                    synchronized (cochesAparcados) {
-                        cochesAparcados.add(coche);
                         aparcado = true;
-                        System.out.println(coche.getNombre() + " ha aparcado.");
                     }
                 }
             }
+
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -52,7 +60,7 @@ public class Estacionamiento {
         }
     }
 
-    private void desalojarCoche(Coche cocheVIP) {
+    private void desalojarCoche(Coche cocheVIP) throws InterruptedException {
         boolean desalojar = false;
         synchronized (cochesAparcados) {
             int i = 0;
@@ -64,6 +72,9 @@ public class Estacionamiento {
                 }
                 i++;
             }
+            semaforo.acquire();
+            cochesAparcados.add(cocheVIP);
+            System.out.println(cocheVIP.getNombre() + " (VIP) ha aparcado.");
         }
     }
 }
