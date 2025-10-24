@@ -37,6 +37,7 @@ public class Estacionamiento {
                         // Si está lleno, expulsa un coche no VIP
                         desalojarCoche(coche);
                         aparcado = true;
+                        incrementar();
                     }
                 }
             }
@@ -76,5 +77,20 @@ public class Estacionamiento {
             cochesAparcados.add(cocheVIP);
             System.out.println(cocheVIP.getNombre() + " (VIP) ha aparcado.");
         }
+    }
+
+    public void iniciarMonitor() {
+        Thread monitor = new Thread(() -> {
+            try {
+                Thread.sleep(1000);
+                while (cochesAparcados.size() != 0) {
+                    System.out.println("=== Estado del Estacionamiento ===\nAutos actuales: " + cochesAparcados.size()+"\nEspacios disponibles: " + (capacidadMaxima-cochesAparcados.size() )+"\n----------------------------------");
+                    Thread.sleep(1000);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        monitor.start();
     }
 }

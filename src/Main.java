@@ -12,6 +12,8 @@ public class Main {
         int maxVip = totalCoches / 3;
         int vipCount = 0;
 
+        estacionamiento.iniciarMonitor();
+
         // Crear los coches (1/3 VIP)
         for (int i = 1; i <= totalCoches; i++) {
             boolean vip;
@@ -39,5 +41,6 @@ public class Main {
         }
         int aparcados = estacionamiento.obtenerValor();
         System.out.println("Se han aparcado "+aparcados+" coches de "+totalCoches);
+        System.out.println("Se quedaron fuera "+(totalCoches-aparcados));
     }
 }
